@@ -1,0 +1,35 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+env/
+venv/
+.venv/
+.venv*/
+pip-log.txt
+pip-delete-this-directory.txt
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDEs
+.vscode/
+.idea/
+
+# Data & outputs
+data/
+outputs/
+*.mp4
+*.mov
+
+# Models (don't commit large weights)
+models/
+yolov8n.pt
+
+# Logs
+*.log
+
+# OneDrive/Windows path noise
+desktop.ini
