@@ -1,79 +1,71 @@
 # src/utils.py
 
-import cv2
-import os
-import matplotlib.pyplot as plt
 import numpy as np
 
-# =========================
-# Image & Video Utilities
-# =========================
-def load_images_from_folder(folder_path, extensions=(".png", ".jpg", ".jpeg")):
-    """Load all images from a folder"""
-    images = []
-    filenames = []
-    for filename in os.listdir(folder_path):
-        if filename.lower().endswith(extensions):
-            img_path = os.path.join(folder_path, filename)
-            img = cv2.imread(img_path)
-            if img is not None:
-                images.append(img)
-                filenames.append(filename)
-    return images, filenames
+# --- Keypoint Indices for COCO dataset ---
+NOSE, L_EYE, R_EYE, L_EAR, R_EAR = 0, 1, 2, 3, 4
+L_SHOULDER, R_SHOULDER, L_ELBOW, R_ELBOW, L_WRIST, R_WRIST = 5, 6, 7, 8, 9, 10
+L_HIP, R_HIP, L_KNEE, R_KNEE, L_ANKLE, R_ANKLE = 11, 12, 13, 14, 15, 16
 
-def read_video_frames(video_path):
-    """Read frames from a video file"""
-    cap = cv2.VideoCapture(video_path)
-    frames = []
-    while cap.isOpened():
-        ret, frame = cap.read()
-        if not ret:
-            break
-        frames.append(frame)
-    cap.release()
-    return frames
+def initialize_zone(frame_width, frame_height):
+    """Initializes the forbidden zone as a polygon for the bottom right quadrant."""
+    start_x = frame_width // 2
+    start_y = frame_height // 2
+    end_x = frame_width - 50
+    end_y = frame_height - 50
+    
+    zone = np.array([
+        [start_x, start_y], [end_x, start_y],
+        [end_x, end_y], [start_x, end_y]
+    ], np.int32)
+    return zone
 
-def save_image(image, path):
-    """Save an image to disk"""
-    cv2.imwrite(path, image)
+def check_pose(keypoints):
+    """Analyzes keypoints and returns the name of the detected pose."""
+    if keypoints.shape[0] < 17: return "Unknown"
+    if is_t_pose(keypoints): return "T-Pose"
+    if is_hands_up(keypoints): return "Hands Up"
+    if is_standing_straight(keypoints): return "Standing"
+    return "Unknown"
 
-def resize_image(image, width, height):
-    """Resize image to specified width and height"""
-    return cv2.resize(image, (width, height))
+def is_hands_up(keypoints):
+    try:
+        if keypoints[L_WRIST][2] < 0.5 or keypoints[R_WRIST][2] < 0.5: return False
+        return keypoints[L_WRIST][1] < keypoints[L_SHOULDER][1] and \
+               keypoints[R_WRIST][1] < keypoints[R_SHOULDER][1]
+    except IndexError: return False
 
-# =========================
-# Visualization
-# =========================
-def show_image(image, title="Image"):
-    """Display an image using matplotlib"""
-    plt.imshow(cv2.cvtColor(image, cv2.COLOR_BGR2RGB))
-    plt.title(title)
-    plt.axis('off')
-    plt.show()
+def is_t_pose(keypoints):
+    try:
+        # (This function can be copied from your previous human_analysis script)
+        return False # Placeholder
+    except IndexError: return False
 
-def plot_images_grid(images, titles=None, rows=1, cols=1):
-    """Plot multiple images in a grid"""
-    plt.figure(figsize=(cols*3, rows*3))
-    for i in range(len(images)):
-        plt.subplot(rows, cols, i+1)
-        plt.imshow(cv2.cvtColor(images[i], cv2.COLOR_BGR2RGB))
-        if titles:
-            plt.title(titles[i])
-        plt.axis('off')
-    plt.show()
+def is_standing_straight(keypoints):
+    try:
+        # (This function can be copied from your previous human_analysis script)
+        return True # Placeholder
+    except IndexError: return False
 
-# =========================
-# Misc Utilities
-# =========================
-def ensure_dir(directory):
-    """Create directory if it doesn't exist"""
-    if not os.path.exists(directory):
-        os.makedirs(directory)
-
-def normalize_image(image):
-    """Normalize image to 0-1 range"""
-    return image / 255.0
-
-def convert_bgr_to_rgb(image):
-    """Convert OpenCV BGR image to RGB"""
-    return cv2.cvtColor(image, cv2.COLOR_BGR2RGB)
+def get_face_roi(frame, keypoints):
+    """Crops the face region from the frame using keypoints for emotion analysis."""
+    try:
+        nose = keypoints[NOSE][:2]
+        left_eye = keypoints[L_EYE][:2]
+        right_eye = keypoints[R_EYE][:2]
+        
+        face_center_x = int(nose[0])
+        face_center_y = int((left_eye[1] + right_eye[1]) / 2)
+        
+        eye_dist = abs(left_eye[0] - right_eye[0])
+        if eye_dist < 20: return None
+            
+        face_width = int(eye_dist * 2.5)
+        face_height = int(face_width * 1.2)
+        
+        x1 = max(0, face_center_x - face_width // 2)
+        y1 = max(0, face_center_y - face_height // 2)
+        face_roi = frame[y1:y1 + face_height, x1:x1 + face_width]
+        return face_roi
+    except (IndexError, TypeError):
+        return None

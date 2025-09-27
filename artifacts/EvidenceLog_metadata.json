@@ -1,0 +1,131 @@
+{
+	"compiler": {
+		"version": "0.8.30+commit.73712a01"
+	},
+	"language": "Solidity",
+	"output": {
+		"abi": [
+			{
+				"inputs": [
+					{
+						"internalType": "uint256",
+						"name": "_timestamp",
+						"type": "uint256"
+					},
+					{
+						"internalType": "string",
+						"name": "_droneID",
+						"type": "string"
+					},
+					{
+						"internalType": "string",
+						"name": "_eventType",
+						"type": "string"
+					},
+					{
+						"internalType": "string",
+						"name": "_eventDetails",
+						"type": "string"
+					},
+					{
+						"internalType": "string",
+						"name": "_imageHash",
+						"type": "string"
+					}
+				],
+				"name": "addEvidence",
+				"outputs": [],
+				"stateMutability": "nonpayable",
+				"type": "function"
+			},
+			{
+				"inputs": [],
+				"name": "evidenceCount",
+				"outputs": [
+					{
+						"internalType": "uint256",
+						"name": "",
+						"type": "uint256"
+					}
+				],
+				"stateMutability": "view",
+				"type": "function"
+			},
+			{
+				"inputs": [
+					{
+						"internalType": "uint256",
+						"name": "",
+						"type": "uint256"
+					}
+				],
+				"name": "evidenceRecords",
+				"outputs": [
+					{
+						"internalType": "uint256",
+						"name": "timestamp",
+						"type": "uint256"
+					},
+					{
+						"internalType": "string",
+						"name": "droneID",
+						"type": "string"
+					},
+					{
+						"internalType": "string",
+						"name": "eventType",
+						"type": "string"
+					},
+					{
+						"internalType": "string",
+						"name": "eventDetails",
+						"type": "string"
+					},
+					{
+						"internalType": "string",
+						"name": "imageHash",
+						"type": "string"
+					}
+				],
+				"stateMutability": "view",
+				"type": "function"
+			}
+		],
+		"devdoc": {
+			"kind": "dev",
+			"methods": {},
+			"version": 1
+		},
+		"userdoc": {
+			"kind": "user",
+			"methods": {},
+			"version": 1
+		}
+	},
+	"settings": {
+		"compilationTarget": {
+			"contracts/EvidenceLog.sol": "EvidenceLog"
+		},
+		"evmVersion": "prague",
+		"libraries": {},
+		"metadata": {
+			"bytecodeHash": "ipfs"
+		},
+		"optimizer": {
+			"enabled": false,
+			"runs": 200
+		},
+		"remappings": []
+	},
+	"sources": {
+		"contracts/EvidenceLog.sol": {
+			"keccak256": "0x93f1a243a91b3bc05921e79315116e3a2c2554fbae8203b1e4a638e867e19e4d",
+			"license": "MIT",
+			"urls": [
+				"bzz-raw://85cd56abffb066331df86e8159abcc44a5bd5aa6443b25dfc3a55f614897f3f0",
+				"dweb:/ipfs/QmcBwwgHsBgTwS8QrqT46Madx3mpkVuwqbHwhpMxEtHdnL"
+			]
+		}
+	},
+	"version": 1
+}
